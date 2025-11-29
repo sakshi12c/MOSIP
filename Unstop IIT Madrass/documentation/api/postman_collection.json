@@ -1,0 +1,243 @@
+{
+  "info": {
+    "name": "OCR Text Extraction and Verification API",
+    "description": "Complete API collection for OCR text extraction and verification system",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        },
+        "description": "Check if API is running"
+      },
+      "response": []
+    },
+    {
+      "name": "Extract Text - ID Card",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample_documents/id_card_sample.jpg"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/extract",
+          "host": ["{{base_url}}"],
+          "path": ["api", "extract"]
+        },
+        "description": "Extract text from ID card image"
+      },
+      "response": []
+    },
+    {
+      "name": "Extract Text - Form PDF",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample_documents/form_sample.pdf"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/extract",
+          "host": ["{{base_url}}"],
+          "path": ["api", "extract"]
+        },
+        "description": "Extract text from PDF form"
+      },
+      "response": []
+    },
+    {
+      "name": "Extract Text - Certificate",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample_documents/certificate_sample.png"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/extract",
+          "host": ["{{base_url}}"],
+          "path": ["api", "extract"]
+        },
+        "description": "Extract text from certificate image"
+      },
+      "response": []
+    },
+    {
+      "name": "Verify Data - Exact Match",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample_documents/id_card_sample.jpg"
+            },
+            {
+              "key": "form_data",
+              "value": "{\"name\":\"John Doe\",\"id_number\":\"123456\",\"date_of_birth\":\"01/01/1990\"}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/verify",
+          "host": ["{{base_url}}"],
+          "path": ["api", "verify"]
+        },
+        "description": "Verify data with exact match"
+      },
+      "response": []
+    },
+    {
+      "name": "Verify Data - Partial Match",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample_documents/id_card_sample.jpg"
+            },
+            {
+              "key": "form_data",
+              "value": "{\"name\":\"John Do\",\"id_number\":\"123456\",\"date_of_birth\":\"01/01/1990\"}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/verify",
+          "host": ["{{base_url}}"],
+          "path": ["api", "verify"]
+        },
+        "description": "Verify data with minor differences"
+      },
+      "response": []
+    },
+    {
+      "name": "Verify Data - Mismatch",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample_documents/id_card_sample.jpg"
+            },
+            {
+              "key": "form_data",
+              "value": "{\"name\":\"Jane Smith\",\"id_number\":\"999999\",\"date_of_birth\":\"15/06/1985\"}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/verify",
+          "host": ["{{base_url}}"],
+          "path": ["api", "verify"]
+        },
+        "description": "Verify data with complete mismatch"
+      },
+      "response": []
+    },
+    {
+      "name": "Extract Text - Invalid File Type",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "test.txt"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/extract",
+          "host": ["{{base_url}}"],
+          "path": ["api", "extract"]
+        },
+        "description": "Test error handling for invalid file type"
+      },
+      "response": []
+    },
+    {
+      "name": "Verify Data - Invalid JSON",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample_documents/id_card_sample.jpg"
+            },
+            {
+              "key": "form_data",
+              "value": "invalid json string",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/verify",
+          "host": ["{{base_url}}"],
+          "path": ["api", "verify"]
+        },
+        "description": "Test error handling for invalid JSON"
+      },
+      "response": []
+    }
+  ]
+}

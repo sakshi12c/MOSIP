@@ -1,0 +1,225 @@
+openapi: 3.0.0
+info:
+  title: OCR Text Extraction and Verification API
+  description: API for extracting text from documents and verifying data accuracy
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@example.com
+
+servers:
+  - url: http://localhost:8000
+    description: Development server
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      description: Check if the API is running
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: healthy
+
+  /api/extract:
+    post:
+      summary: Extract text from document
+      description: Upload a document to extract text and structured fields
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Document file (PDF, JPG, PNG, TIFF)
+      responses:
+        '200':
+          description: Successful extraction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExtractionResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/verify:
+    post:
+      summary: Verify data against document
+      description: Compare submitted form data with original document
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Original document file
+                form_data:
+                  type: string
+                  description: JSON string of fields to verify
+              required:
+                - file
+                - form_data
+      responses:
+        '200':
+          description: Verification complete
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    ExtractionResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Request success status
+        file_id:
+          type: string
+          description: Unique file identifier
+        file_name:
+          type: string
+          description: Original filename
+        extracted_text:
+          type: string
+          description: Raw extracted text
+        structured_fields:
+          type: object
+          additionalProperties:
+            type: string
+          description: Extracted fields as key-value pairs
+        confidence_score:
+          type: number
+          format: float
+          description: OCR confidence score (0-100)
+        timestamp:
+          type: string
+          format: date-time
+          description: Extraction timestamp
+      example:
+        success: true
+        file_id: "123e4567-e89b-12d3-a456-426614174000"
+        file_name: "id_card.jpg"
+        extracted_text: "John Doe\\nID: 123456\\nDOB: 01/01/1990"
+        structured_fields:
+          name: "John Doe"
+          id_number: "123456"
+          date_of_birth: "01/01/1990"
+        confidence_score: 92.5
+        timestamp: "2024-01-15T10:30:00"
+
+    VerificationResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Request success status
+        overall_match_score:
+          type: number
+          format: float
+          description: Overall similarity score (0-1)
+        is_verified:
+          type: boolean
+          description: Whether verification passed
+        field_comparisons:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldComparison'
+        mismatches:
+          type: array
+          items:
+            $ref: '#/components/schemas/Mismatch'
+        message:
+          type: string
+          description: Human-readable result message
+      example:
+        success: true
+        overall_match_score: 0.95
+        is_verified: true
+        field_comparisons:
+          - field_name: "name"
+            extracted_value: "John Doe"
+            submitted_value: "John Doe"
+            similarity_score: 1.0
+            is_match: true
+            match_status: "MATCH"
+        mismatches: []
+        message: "Verification successful. All 3 fields matched."
+
+    FieldComparison:
+      type: object
+      properties:
+        field_name:
+          type: string
+        extracted_value:
+          type: string
+        submitted_value:
+          type: string
+        similarity_score:
+          type: number
+          format: float
+        is_match:
+          type: boolean
+        match_status:
+          type: string
+          enum: [MATCH, MISMATCH]
+
+    Mismatch:
+      type: object
+      properties:
+        field:
+          type: string
+        expected:
+          type: string
+        received:
+          type: string
+        score:
+          type: number
+          format: float
+
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
+          description: Error message
+      example:
+        detail: "Invalid file type. Allowed types: pdf, png, jpg, jpeg, tiff"
